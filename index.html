@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>聖誕密室逃脫闖十關 Christmas Escape Room — 10 關</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Fredoka:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#0e4d3a;
+    --green-dark:#07301f;
+    --red:#c62828;
+    --red-dark:#8e1b1b;
+    --gold:#ffc93c;
+    --gold-dark:#e0a800;
+    --cream:#fff8e7;
+    --ink:#3a2b1f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Noto Sans TC','Fredoka','Trebuchet MS','Segoe UI',sans-serif;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255,255,255,.08), transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(255,201,60,.10), transparent 45%),
+      linear-gradient(160deg, var(--green) 0%, var(--green-dark) 100%);
+    color:var(--cream);
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,h4{font-family:'Noto Sans TC','Fredoka',sans-serif;font-weight:700}
+  .en{font-family:'Fredoka','Trebuchet MS',sans-serif}
+
+  /* ---------- snow ---------- */
+  #snowfield{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+  .flake{position:absolute;top:-5vh;color:#fff;opacity:.85;animation:fall linear infinite;user-select:none}
+  @keyframes fall{
+    0%{transform:translate3d(0,-5vh,0) rotate(0deg)}
+    100%{transform:translate3d(40px,110vh,0) rotate(360deg)}
+  }
+
+  /* ---------- header ---------- */
+  header{
+    position:relative;z-index:5;
+    display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;
+    padding:.7rem 1rem;
+    background:rgba(0,0,0,.28);
+    border-bottom:3px solid var(--gold);
+    backdrop-filter:blur(4px);
+  }
+  header .brand{font-size:clamp(1rem,3.5vw,1.45rem);color:var(--gold);letter-spacing:1px;flex:1 1 auto;font-weight:700}
+  header .brand span{color:#fff;font-size:.8em}
+  .chip{
+    background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.3);
+    border-radius:999px;padding:.25rem .7rem;font-size:.95rem;font-weight:600;
+    display:flex;align-items:center;gap:.35rem;white-space:nowrap;
+  }
+  .chip.tA{border-color:#ff8a80;color:#ffcdd2}
+  .chip.tB{border-color:#81c784;color:#c8e6c9}
+  .icon-btn{
+    background:var(--red);border:2px solid var(--gold);color:#fff;
+    border-radius:999px;padding:.3rem .7rem;font-size:1rem;cursor:pointer;
+    font-family:inherit;font-weight:600;transition:.15s;
+  }
+  .icon-btn:hover{transform:translateY(-2px);background:var(--red-dark)}
+
+  /* ---------- level bars ---------- */
+  #levelbar{
+    position:relative;z-index:5;
+    display:flex;flex-direction:column;align-items:center;gap:.3rem;
+    padding:.6rem .5rem .2rem;
+  }
+  .prow{display:flex;align-items:center;gap:.3rem;justify-content:center;flex-wrap:wrap}
+  .plabel{
+    font-size:.78rem;font-weight:700;border-radius:999px;
+    padding:.12rem .6rem;color:#fff;min-width:58px;text-align:center;
+  }
+  .plabel.a{background:var(--red);border:2px solid #ff8a80}
+  .plabel.b{background:#2e7d32;border:2px solid #81c784}
+  .dot{
+    width:27px;height:27px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:.76rem;
+    background:rgba(255,255,255,.15);color:rgba(255,255,255,.6);
+    border:2px solid rgba(255,255,255,.25);transition:.2s;
+  }
+  .dot.done{background:#2e9e5b;border-color:var(--gold);color:#fff}
+  .dot.current{background:var(--gold);color:var(--green-dark);border-color:#fff;transform:scale(1.15);box-shadow:0 0 10px var(--gold)}
+
+  /* ---------- stage / panel ---------- */
+  #stage{position:relative;z-index:5;max-width:1180px;margin:1rem auto 3rem;padding:0 1rem}
+  .panel{
+    background:var(--cream);color:var(--ink);
+    border:4px solid var(--gold);border-radius:20px;
+    box-shadow:0 14px 40px rgba(0,0,0,.45);
+    overflow:hidden;animation:pop .35s ease;
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+  .panel-head{
+    background:linear-gradient(90deg,var(--red),var(--red-dark));
+    color:#fff;padding:.7rem 1.1rem;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;
+  }
+  .panel-head .lv{background:var(--gold);color:var(--red-dark);border-radius:8px;padding:.1rem .55rem;font-weight:700;font-size:.85rem;white-space:nowrap}
+  .panel-head h2{margin:0;font-size:clamp(1.05rem,3.5vw,1.45rem);flex:1 1 auto}
+  .panel-head h2 small{display:block;font-size:.72em;opacity:.9;font-weight:500}
+  .panel-body{padding:1.1rem 1.1rem 1.4rem}
+  .story{
+    background:#fff;border-left:6px solid var(--green);border-radius:8px;
+    padding:.7rem .85rem;margin:0 0 .9rem;font-size:1rem;line-height:1.7;
+  }
+  .story b{color:var(--red)}
+  .story .en{color:var(--green);font-weight:600}
+  .question{
+    font-size:clamp(1rem,2.6vw,1.2rem);font-weight:700;text-align:center;
+    margin:.6rem 0 .8rem;line-height:1.6;
+  }
+  .question small{display:block;font-weight:500;color:#7a6a55;font-size:.85em;margin-top:.2rem}
+  .tip{text-align:center;font-size:.95rem;color:#7a6a55;margin:.4rem 0 .8rem;font-weight:500}
+
+  /* ---------- team columns ---------- */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:start}
+  @media (max-width:820px){ .cols{grid-template-columns:1fr} }
+  .team-col{
+    border:4px solid #d8d0bd;border-radius:16px;overflow:hidden;background:#fffdf6;
+    transition:.25s;position:relative;
+  }
+  .team-col.a{border-color:var(--red)}
+  .team-col.b{border-color:var(--green)}
+  .team-col.solved{box-shadow:0 0 0 4px rgba(46,158,91,.5), 0 8px 24px rgba(0,0,0,.25)}
+  .team-col.finished{box-shadow:0 0 0 4px var(--gold), 0 8px 28px rgba(0,0,0,.35)}
+  .team-head{
+    display:flex;align-items:center;justify-content:space-between;gap:.4rem;
+    padding:.5rem .8rem;color:#fff;font-weight:700;font-size:1rem;flex-wrap:wrap;
+  }
+  .team-col.a .team-head{background:linear-gradient(90deg,var(--red),var(--red-dark))}
+  .team-col.b .team-head{background:linear-gradient(90deg,#2e7d32,var(--green-dark))}
+  .team-head .lvl{
+    background:rgba(0,0,0,.26);border:1px solid rgba(255,255,255,.55);
+    border-radius:999px;padding:.05rem .6rem;font-size:.82rem;white-space:nowrap;
+  }
+  .team-head .stars{background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.5);border-radius:999px;padding:.05rem .6rem;font-size:.9rem;white-space:nowrap}
+  .team-body{padding:.9rem .9rem 1rem}
+  .letters-strip{
+    display:flex;gap:.3rem;justify-content:center;flex-wrap:wrap;
+    padding:.45rem .5rem;background:#fffbe8;border-bottom:2px dashed var(--gold-dark);
+  }
+  .letters-strip .lbl{font-size:.8rem;font-weight:700;color:#8a6d00;align-self:center;margin-right:.15rem}
+  .lchip{
+    width:27px;height:31px;border-radius:6px;
+    background:linear-gradient(180deg,#fff3c4,var(--gold));
+    border:2px solid var(--gold-dark);color:var(--red-dark);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fredoka',sans-serif;font-weight:700;font-size:.95rem;
+    animation:pop .3s ease;
+  }
+  .lchip.empty{background:#f0f0f0;border-color:#ccc;color:#bbb}
+  .solved-flag{
+    display:none;background:#eafaf0;color:#1b6e3f;border-top:2px solid #2e9e5b;
+    text-align:center;font-weight:700;padding:.4rem;font-size:1rem;
+  }
+  .team-col.solved .solved-flag{display:block}
+  .team-col.finished .solved-flag{background:#fff7d6;color:#8a6d00;border-color:var(--gold-dark)}
+  .col-foot{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap;padding:.55rem .6rem .2rem}
+  .done-note{
+    background:#fff7d6;color:#8a6d00;border-top:2px solid var(--gold-dark);
+    text-align:center;font-weight:700;padding:.5rem;font-size:.98rem;
+  }
+
+  /* ---------- inputs & buttons ---------- */
+  .answer-row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin:.4rem 0}
+  .answer-input{
+    font-family:'Fredoka','Trebuchet MS',sans-serif;
+    font-size:clamp(1.05rem,3.4vw,1.3rem);font-weight:600;
+    padding:.6rem .8rem;min-width:min(220px,60vw);
+    border:3px solid var(--green);border-radius:12px;background:#fff;color:var(--ink);
+    text-align:center;letter-spacing:2px;text-transform:uppercase;outline:none;transition:.15s;
+  }
+  .answer-input:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(198,40,40,.18)}
+  .answer-input.ok{border-color:#2e9e5b;background:#eafaf0}
+  .answer-input.bad{border-color:var(--red);background:#fdecec;animation:shake .35s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .btn{
+    font-family:inherit;font-weight:700;font-size:1rem;cursor:pointer;
+    padding:.6rem 1.3rem;border-radius:999px;border:3px solid var(--green-dark);
+    background:linear-gradient(180deg,var(--gold),var(--gold-dark));color:var(--green-dark);
+    box-shadow:0 5px 0 var(--green-dark);transition:.12s;
+  }
+  .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--green-dark)}
+  .btn.red{background:linear-gradient(180deg,#e5534b,var(--red-dark));color:#fff;border-color:#5e1111;box-shadow:0 5px 0 #5e1111}
+  .btn.ghost{background:#fff;color:var(--green);border-color:var(--green);box-shadow:0 5px 0 var(--green)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:0 5px 0 var(--green-dark)}
+  .btn-row{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;margin-top:1.1rem}
+  .hint-box{
+    background:#fffbe8;border:2px dashed var(--gold-dark);border-radius:10px;
+    padding:.6rem .8rem;margin:.55rem .6rem 0;font-size:.95rem;line-height:1.7;display:none;
+  }
+  .hint-box.show{display:block;animation:pop .25s ease}
+  .mini-btn{
+    font-family:inherit;font-weight:700;cursor:pointer;font-size:.95rem;
+    background:#fff;color:var(--green);border:3px solid var(--green);
+    border-radius:10px;padding:.45rem .8rem;transition:.15s;
+  }
+  .mini-btn:hover{background:#eafaf0;transform:translateY(-2px)}
+  .mini-btn.skip{border-color:var(--red);color:var(--red)}
+  .mini-btn.skip:hover{background:#fdecec}
+
+  /* ---------- cipher ---------- */
+  .cipher{
+    font-family:ui-monospace,'Courier New',monospace;font-weight:700;
+    font-size:clamp(1.3rem,5vw,1.9rem);letter-spacing:4px;text-align:center;
+    background:var(--green-dark);color:var(--gold);border-radius:12px;
+    padding:.8rem .5rem;margin:.5rem 0 .6rem;word-break:break-word;
+  }
+  .key-grid{
+    display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:.3rem 0 .8rem;
+    font-family:ui-monospace,'Courier New',monospace;font-size:.78rem;text-align:center;
+  }
+  .key-grid div{background:#fff;border:1px solid #d8d0bd;border-radius:5px;padding:.22rem 0;color:var(--ink)}
+  .key-grid div b{color:var(--red)}
+
+  /* ---------- rows (multi) ---------- */
+  .task-row{
+    background:linear-gradient(180deg,#fff,#f3f7f4);border:3px solid var(--green);
+    border-radius:14px;padding:.7rem .8rem;margin-bottom:.8rem;
+  }
+  .team-col.a .task-row{border-color:var(--red)}
+  .task-row .tag{display:inline-block;background:var(--green);color:#fff;border-radius:999px;font-size:.82rem;padding:.1rem .65rem;margin-bottom:.35rem;font-weight:600}
+  .team-col.a .task-row .tag{background:var(--red)}
+  .task-row p{margin:.2rem 0 .55rem;line-height:1.6;font-size:1rem}
+  .task-row p .zh{color:#7a6a55;font-size:.93em}
+
+  /* ---------- spot the difference ---------- */
+  .diff-row{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;margin:.35rem 0}
+  .diff-cell{
+    width:clamp(34px,7.5vw,50px);height:clamp(34px,7.5vw,50px);
+    display:flex;align-items:center;justify-content:center;
+    background:#fff;border:3px solid var(--green);border-radius:10px;
+    font-size:clamp(19px,4.5vw,28px);cursor:pointer;transition:.12s;user-select:none;
+  }
+  .team-col.a .diff-cell{border-color:var(--red)}
+  .diff-cell.static{cursor:default;border-color:#b9c7bf;background:#f4f7f5}
+  .diff-cell.bad{background:#ffb3b3;border-color:var(--red);animation:shake .35s}
+  .diff-cell.good{background:#a8e6c1;border-color:#2e9e5b;transform:scale(1.12)}
+  .diff-label{text-align:center;font-weight:700;color:var(--green);margin:.6rem 0 .15rem;font-size:.95rem}
+
+  /* ---------- memory ---------- */
+  .mem-grid{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:7px;
+    max-width:330px;margin:.5rem auto;
+  }
+  .mem-card{
+    aspect-ratio:1;font-size:clamp(24px,7vw,38px);cursor:pointer;
+    border:3px solid var(--green);border-radius:14px;background:var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .2s;font-family:inherit;padding:0;
+  }
+  .team-col.a .mem-card{border-color:var(--red-dark)}
+  .mem-card:hover{transform:translateY(-3px)}
+  .mem-card.flipped,.mem-card.matched{background:#fff}
+  .mem-card.matched{border-color:#2e9e5b;background:#eafaf0;cursor:default;animation:pop .3s}
+  .mem-card.shakeit{animation:shake .35s}
+  .mem-status{text-align:center;font-weight:700;color:var(--red-dark);margin:.45rem 0;font-size:.98rem}
+
+  /* ---------- trivia ---------- */
+  .quiz-q{
+    background:#fff;border:3px solid var(--green);border-radius:14px;
+    padding:.8rem .9rem;margin-bottom:.8rem;
+  }
+  .team-col.a .quiz-q{border-color:var(--red)}
+  .quiz-q .qtext{font-weight:700;font-size:1.02rem;margin-bottom:.1rem;line-height:1.5}
+  .quiz-q .qzh{font-weight:500;color:#7a6a55;font-size:.93rem;margin-bottom:.55rem}
+  .quiz-opts{display:flex;gap:.45rem;flex-wrap:wrap}
+  .opt{
+    font-family:inherit;font-size:.97rem;font-weight:600;cursor:pointer;
+    padding:.55rem .9rem;border-radius:12px;border:3px solid var(--green);
+    background:#fff;color:var(--ink);transition:.15s;flex:1 1 130px;
+  }
+  .team-col.a .opt{border-color:var(--red)}
+  .opt .zh{display:block;font-size:.82em;font-weight:500;color:#7a6a55}
+  .opt:hover{background:#eafaf0;transform:translateY(-2px)}
+  .opt.wrong{background:#fdecec;border-color:var(--red)!important;animation:shake .35s}
+  .opt.right{background:#eafaf0;border-color:#2e9e5b!important;color:#1b6e3f}
+  .opt.right .zh{color:#1b6e3f}
+  .opt:disabled{cursor:default;transform:none}
+
+  /* ---------- maze ---------- */
+  .maze-wrap{display:flex;flex-direction:column;align-items:center;gap:.7rem}
+  .maze{
+    display:grid;background:#fff;padding:4px;border-radius:12px;
+    box-shadow:0 6px 18px rgba(0,0,0,.18);max-width:100%;
+  }
+  .mz{
+    width:clamp(30px,7vw,42px);height:clamp(30px,7vw,42px);
+    display:flex;align-items:center;justify-content:center;
+    font-size:clamp(16px,4vw,22px);box-sizing:border-box;
+  }
+  .mz.start{background:#eafaf0}
+  .mz.goal{background:#fff3c4}
+  .mz.here{background:#ffd9d9;border-radius:8px}
+  .maze-pad{display:grid;grid-template-columns:repeat(3,54px);gap:5px;justify-content:center}
+  .pad-btn{
+    height:48px;font-size:1.4rem;cursor:pointer;border-radius:12px;
+    border:3px solid var(--green-dark);background:var(--gold);color:var(--green-dark);
+    font-family:inherit;font-weight:700;box-shadow:0 4px 0 var(--green-dark);
+  }
+  .pad-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--green-dark)}
+  .pad-empty{visibility:hidden}
+
+  /* ---------- mystery clues ---------- */
+  .clue-list{margin:.4rem 0 .7rem}
+  .clue-item{
+    display:flex;gap:.55rem;align-items:flex-start;background:#fff;
+    border-left:6px solid var(--gold-dark);border-radius:8px;
+    padding:.6rem .75rem;margin-bottom:.5rem;font-size:.98rem;line-height:1.6;
+    animation:pop .3s ease;
+  }
+  .clue-item .en{color:var(--green);font-weight:600}
+  .clue-item .num{
+    background:var(--red);color:#fff;border-radius:50%;min-width:24px;height:24px;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82rem;flex-shrink:0;
+  }
+
+  /* ---------- listening ---------- */
+  .listen-row{
+    display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;
+    background:#fff;border:3px solid var(--green);border-radius:14px;
+    padding:.6rem .7rem;margin-bottom:.7rem;
+  }
+  .team-col.a .listen-row{border-color:var(--red)}
+  .listen-row .tag{background:var(--green);color:#fff;border-radius:999px;font-size:.85rem;padding:.15rem .6rem;font-weight:600;white-space:nowrap}
+  .team-col.a .listen-row .tag{background:var(--red)}
+  .speak-btn{
+    font-size:1.4rem;cursor:pointer;border:3px solid var(--green);background:var(--gold);
+    border-radius:12px;padding:.35rem .7rem;line-height:1;transition:.15s;
+  }
+  .speak-btn:hover{transform:scale(1.08)}
+  .listen-row .answer-input{min-width:0;flex:1 1 140px;padding:.5rem .6rem;font-size:1.1rem}
+  .listen-note{background:#fffbe8;border:2px dashed var(--gold-dark);border-radius:10px;padding:.6rem .75rem;font-size:.93rem;margin-bottom:.7rem;line-height:1.6}
+
+  /* ---------- matching ---------- */
+  .match-cols{display:flex;gap:.55rem;justify-content:center;flex-wrap:wrap}
+  .match-col{flex:1 1 140px;min-width:130px;display:flex;flex-direction:column;gap:.5rem}
+  .match-col h4{margin:.05rem 0 .2rem;text-align:center;color:var(--green);font-size:.95rem}
+  .team-col.a .match-col h4{color:var(--red)}
+  .match-item{
+    font-family:inherit;font-size:.92rem;cursor:pointer;text-align:left;
+    background:#fff;border:3px solid var(--green);border-radius:12px;
+    padding:.55rem .65rem;transition:.15s;line-height:1.5;
+  }
+  .team-col.a .match-item{border-color:var(--red)}
+  .match-item .zh{display:block;font-size:.88em;color:#7a6a55}
+  .match-item .en{font-weight:700;color:var(--green)}
+  .team-col.a .match-item .en{color:var(--red-dark)}
+  .match-item:hover{transform:translateY(-2px)}
+  .match-item.sel{border-color:var(--gold-dark)!important;background:#fff7d6;transform:scale(1.02)}
+  .match-item.done{border-color:#2e9e5b!important;background:#eafaf0;color:#1b6e3f;cursor:default;animation:pop .3s}
+  .match-item.done:hover{transform:none}
+  .match-item.bad{border-color:var(--red)!important;background:#fdecec;animation:shake .35s}
+
+  /* ---------- final ---------- */
+  .pool{
+    display:flex;gap:.45rem;justify-content:center;flex-wrap:wrap;margin:.55rem 0 .9rem;
+    background:#fff;border:3px dashed var(--gold-dark);border-radius:14px;padding:.7rem .5rem;
+  }
+  .pool .star-letter{
+    width:46px;height:52px;border-radius:10px;
+    background:linear-gradient(180deg,#fff3c4,var(--gold));
+    border:3px solid var(--gold-dark);color:var(--red-dark);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fredoka',sans-serif;font-size:1.55rem;font-weight:700;transform:rotate(-4deg);
+  }
+  .pool .star-letter:nth-child(even){transform:rotate(4deg)}
+  .slot-row{display:flex;gap:.35rem;justify-content:center;flex-wrap:wrap;margin:.45rem 0 .9rem}
+  .slot{
+    width:40px;height:52px;border-radius:10px;background:var(--green-dark);
+    border:3px solid var(--gold);color:var(--gold);
+    display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;
+  }
+
+  /* ---------- intro & overlay ---------- */
+  .hero{text-align:center;padding:1.3rem 1rem .5rem}
+  .hero .big{font-size:clamp(1.4rem,5vw,2.3rem);color:var(--red);margin:.3rem 0;font-weight:700}
+  .hero p{font-size:1.02rem;line-height:1.8;max-width:680px;margin:.6rem auto}
+  .rules{
+    text-align:left;max-width:700px;margin:1rem auto;background:#fff;
+    border:3px solid var(--green);border-radius:14px;padding:1rem 1.2rem;line-height:1.9;
+    font-size:.98rem;color:var(--ink);
+  }
+  .rules h4{margin:.2rem 0 .3rem;color:var(--red);font-size:1.05rem}
+  .rules ol{margin:.3rem 0 .8rem;padding-left:1.4rem}
+  .rules li{margin:.15rem 0}
+  .rules .en{color:var(--green);font-weight:600}
+  .star-note{display:inline-block;background:var(--gold);color:var(--red-dark);font-weight:700;border-radius:8px;padding:.05rem .5rem}
+  .vs-box{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;margin:1rem 0}
+  .vs-card{
+    flex:1 1 240px;max-width:320px;border-radius:14px;padding:.8rem 1rem;color:#fff;text-align:center;
+  }
+  .vs-card.a{background:linear-gradient(135deg,var(--red),var(--red-dark));border:3px solid var(--gold)}
+  .vs-card.b{background:linear-gradient(135deg,#2e7d32,var(--green-dark));border:3px solid var(--gold)}
+  .vs-card h4{margin:.1rem 0 .3rem;font-size:1.2rem}
+  .vs-card p{margin:.1rem 0;font-size:.92rem;opacity:.92}
+  #overlay{
+    position:fixed;inset:0;z-index:50;display:none;
+    align-items:center;justify-content:center;background:rgba(4,25,17,.82);padding:1rem;
+  }
+  #overlay.show{display:flex;animation:pop .3s ease}
+  .win-card{
+    background:var(--cream);color:var(--ink);border:5px solid var(--gold);
+    border-radius:22px;max-width:520px;width:100%;text-align:center;
+    padding:1.6rem 1.3rem;box-shadow:0 20px 60px rgba(0,0,0,.6);
+    animation:pop .4s cubic-bezier(.2,1.4,.4,1);
+  }
+  .win-card h3{margin:.2rem 0 .4rem;font-size:1.55rem;color:var(--red)}
+  .win-card .big-letter{
+    font-family:'Fredoka',sans-serif;
+    font-size:clamp(2.2rem,9vw,3.6rem);font-weight:700;color:var(--red);margin:.4rem 0;
+    text-shadow:0 4px 0 var(--gold);
+  }
+  .win-card p{line-height:1.8;margin:.4rem 0 .9rem;font-size:1rem}
+  .score-line{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;margin:.7rem 0 1rem}
+  .score-card{flex:1 1 150px;max-width:200px;border-radius:14px;padding:.7rem;color:#fff}
+  .score-card.a{background:linear-gradient(135deg,var(--red),var(--red-dark))}
+  .score-card.b{background:linear-gradient(135deg,#2e7d32,var(--green-dark))}
+  .score-card .num{font-family:'Fredoka',sans-serif;font-size:2rem;font-weight:700}
+  #confettiCanvas{position:fixed;inset:0;pointer-events:none;z-index:60;display:none}
+  .footer-note{position:relative;z-index:5;text-align:center;padding:0 1rem 2rem;font-size:.88rem;opacity:.75}
+</style>
+</head>
+<body>
+
+<div id="snowfield"></div>
+<canvas id="confettiCanvas"></canvas>
+
+<header>
+  <div class="brand">🎄 聖誕密室逃脫闖十關 <span>Christmas Escape Room</span></div>
+  <div class="chip">⏱ <span id="timer">00:00</span></div>
+  <div class="chip tA">🅰 隊 A <span id="starA">0</span>/9</div>
+  <div class="chip tB">🅱 隊 B <span id="starB">0</span>/9</div>
+  <button class="icon-btn" id="soundBtn" title="開關聲音">🔊</button>
+  <button class="icon-btn" id="restartBtn" title="重新開始">↻</button>
+</header>
+
+<div id="levelbar"></div>
+
+<main id="stage"></main>
+
+<div class="footer-note">10 個關卡 · 兩隊題目不同 · 各自進度各自推進 · 先完成不用等對方 · 離線可玩</div>
+
+<div id="overlay"><div class="win-card" id="winCard"></div></div>
+
+<script>
+/* =========================================================
+   聖誕密室逃脫闖十關 Christmas Escape Room（國小 3~4 年級版）
+   兩隊各自進行：每隊有自己的「下一關」，進度獨立
+   關卡：1 密碼解碼 2 找不同 3 單字重組 4 記憶翻牌 5 聖誕常識
+        6 迷宮 7 神秘物品 8 聽力 9 線索配對 10 最終救援
+   各自收集 9 個解碼碎片（5 字母 + 4 數字、順序打亂）
+   → A: SANTA1225 / B: CANDY1225（首頁不顯示）
+   ========================================================= */
+
+const CODES = {
+  a: ["S","A","N","T","A","1","2","2","5"],   // → SANTA1225
+  b: ["C","A","N","D","Y","1","2","2","5"]    // → CANDY1225
+};
+
+const TEAM_NAME = { a:"🅰 隊 A", b:"🅱 隊 B" };
+
+const LEVELS = [
+  /* ---------- 1. 密碼解碼 ---------- */
+  {
+    title:"密碼解碼", enTitle:"Code-Breaking", type:"single",
+    story:`兩隊各自收到一組密碼！用下面的對照表，把數字換成英文字母。<br><span class="en">Use the key: turn the numbers into letters.</span>`,
+    a:{
+      cipher:"20-15-25",
+      question:`密碼是什麼？（一個英文單字）`, questionSub:"What is the password? (one word)",
+      placeholder:"輸入答案…", answer:[["TOY"]],
+      hints:["A=1、B=2、C=3……照表換就好。","20=T、15=O、25=Y → 給小朋友玩的 <b>TOY</b>（玩具）"]
+    },
+    b:{
+      cipher:"18-5-4",
+      question:`密碼是什麼？（一個英文單字）`, questionSub:"What is the password? (one word)",
+      placeholder:"輸入答案…", answer:[["RED"]],
+      hints:["A=1、B=2、C=3……照表換就好。","18=R、5=E、4=D → 聖誕老人的顏色 <b>RED</b>（紅色）"]
+    }
+  },
+
+  /* ---------- 2. 找不同 ---------- */
+  {
+    title:"找不同", enTitle:"Spot the Difference", type:"spotdiff",
+    story:`兩排圖案應該一樣，但<b>第 2 排</b>有一個不一樣！請點它。<br><span class="en">Click the item in Row 2 that is different.</span>`,
+    a:{ rounds:[ {base:"🎁", odd:"🎀", at:3, size:10}, {base:"🔔", odd:"🍪", at:7, size:10} ],
+        hints:["一格一格慢慢比對第 2 排。","第 1 題找 🎀 蝴蝶結 · 第 2 題找 🍪 餅乾"] },
+    b:{ rounds:[ {base:"⛄", odd:"🎅", at:5, size:10}, {base:"⭐", odd:"🎄", at:2, size:10} ],
+        hints:["一格一格慢慢比對第 2 排。","第 1 題找 🎅 聖誕老人 · 第 2 題找 🎄 聖誕樹"] }
+  },
+
+  /* ---------- 3. 單字重組 ---------- */
+  {
+    title:"單字重組", enTitle:"Word Scramble", type:"multi",
+    story:`字母被弄亂了！把字母排回正確的英文單字。<br><span class="en">Put the letters back in order.</span>`,
+    a:{
+      rows:[
+        {tag:"題 1", text:`字母：<b>B L L E</b><br><span class="zh">掛在聖誕樹上、會響的東西</span>`, placeholder:"輸入單字…", answer:[["BELL"]]},
+        {tag:"題 2", text:`字母：<b>T A R S</b><br><span class="zh">晚上在天上閃閃發亮</span>`, placeholder:"輸入單字…", answer:[["STAR"]]},
+        {tag:"題 3", text:`字母：<b>A H T</b><br><span class="zh">戴在頭上的東西</span>`, placeholder:"輸入單字…", answer:[["HAT"]]}
+      ],
+      hints:["1 會響 · 2 會發亮 · 3 戴頭上","1: BELL · 2: STAR · 3: HAT"]
+    },
+    b:{
+      rows:[
+        {tag:"題 1", text:`字母：<b>E D R E</b><br><span class="zh">住在北極、幫聖誕老人拉雪橇</span>`, placeholder:"輸入單字…", answer:[["DEER"]]},
+        {tag:"題 2", text:`字母：<b>O Y T</b><br><span class="zh">拆開包裝就能玩的東西</span>`, placeholder:"輸入單字…", answer:[["TOY"]]},
+        {tag:"題 3", text:`字母：<b>I K S</b><br><span class="zh">冬天踩在雪上滑來滑去</span>`, placeholder:"輸入單字…", answer:[["SKI"]]}
+      ],
+      hints:["1 拉雪橇 · 2 玩具 · 3 冬天運動","1: DEER · 2: TOY · 3: SKI"]
+    }
+  },
+
+  /* ---------- 4. 記憶翻牌 ---------- */
+  {
+    title:"記憶翻牌", enTitle:"Memory Matching", type:"memory",
+    story:`記憶翻牌！每次翻兩張，把 <b>4 對</b>相同圖案全部找出來。<br><span class="en">Flip two cards and find all 4 pairs.</span>`,
+    a:{ pairs:["🎁","⛄","🔔","🍪"],
+        hints:["翻過的圖案記住位置，下次就能配對。","4 種圖案：🎁 禮物、⛄ 雪人、🔔 鈴鐺、🍪 餅乾"] },
+    b:{ pairs:["🎄","🦌","🎿","⭐"],
+        hints:["翻過的圖案記住位置，下次就能配對。","4 種圖案：🎄 聖誕樹、🦌 馴鹿、🎿 雪橇板、⭐ 星星"] }
+  },
+
+  /* ---------- 5. 聖誕常識 ---------- */
+  {
+    title:"聖誕常識", enTitle:"Christmas Trivia", type:"trivia",
+    story:`聖誕小常識，點你認為<b>正確</b>的答案！`,
+    a:{
+      rounds:[
+        {q:"1. What do elves make with Santa?", qzh:"小精靈和聖誕老人一起做什麼？", opts:["Toys|玩具","Cars|汽車","Shoes|鞋子"], answer:"Toys"},
+        {q:"2. When is Christmas?", qzh:"聖誕節是哪一天？", opts:["December 25|12月25日","June 25|6月25日","March 25|3月25日"], answer:"December 25"},
+        {q:"3. What do we hang by the fireplace?", qzh:"我們把什麼掛在壁爐旁？", opts:["A stocking|聖誕襪","A blanket|毯子","A backpack|背包"], answer:"A stocking"},
+        {q:"4. What sound does a bell make?", qzh:"鈴鐺會發出什麼聲音？", opts:["Ding-ding|叮叮噹","Moo-moo|哞哞叫","Ribbit|呱呱叫"], answer:"Ding-ding"}
+      ],
+      hints:["1 小精靈幫忙做禮物 · 2 聖誕節在冬天的12月","3 壁爐旁掛聖誕襪 · 4 鈴鐺是 Ding-ding"]
+    },
+    b:{
+      rounds:[
+        {q:"1. What do we leave for Santa to drink?", qzh:"我們留什麼給聖誕老人喝？", opts:["Milk|牛奶","Juice|果汁","Water|開水"], answer:"Milk"},
+        {q:"2. How many points does a star usually have?", qzh:"一顆星星通常有幾個角？", opts:["Five|5個","Two|2個","Ten|10個"], answer:"Five"},
+        {q:"3. Where does a snowman melt?", qzh:"雪人會在哪裡融化？", opts:["In the sun|太陽下","In the fridge|冰箱裡","At night|晚上"], answer:"In the sun"},
+        {q:"4. What do children put out for Santa to eat?", qzh:"小朋友留什麼給聖誕老人吃？", opts:["Cookies|餅乾","Pizza|披薩","Salad|沙拉"], answer:"Cookies"}
+      ],
+      hints:["1 聖誕夜留牛奶給聖誕老人喝 · 2 星星有 5 個角","3 太陽一曬雪人就融化 · 4 留餅乾 Cookies"]
+    }
+  },
+
+  /* ---------- 6. 迷宮 ---------- */
+  {
+    title:"迷宮挑戰", enTitle:"Maze Challenge", type:"maze",
+    story:`幫 🎁 找到 ⭐！用<b>方向按鈕</b>一步一步走，不能穿牆哦！（兩隊迷宮不一樣）<br><span class="en">Move 🎁 to the ⭐ — don't walk through walls!</span>`,
+    a:{ cols:7, rows:7, hints:["按 ▲ ▼ ◀ ▶ 一步一步走。","沿著同一邊的牆一直走，就會到星星那裡。"] },
+    b:{ cols:7, rows:7, hints:["按 ▲ ▼ ◀ ▶ 一步一步走。","沿著同一邊的牆一直走，就會到星星那裡。"] }
+  },
+
+  /* ---------- 7. 神秘物品 ---------- */
+  {
+    title:"神秘物品", enTitle:"Mystery Object", type:"mystery",
+    story:`「我是誰？」看線索猜猜看！需要的話按按鈕多看一個線索。<br><span class="en">Read the clues and guess what I am!</span>`,
+    a:{
+      clues:[
+        `<span class="en">I slide on snow. 我在雪上滑行。</span>`,
+        `<span class="en">I can carry gifts. 我可以載禮物。</span>`,
+        `<span class="en">Kids pull me down hills. 小朋友拉著我溜下山。</span>`
+      ],
+      question:`我是誰？ <small>What am I?</small>`, placeholder:"輸入答案…", answer:[["SLED"]],
+      hints:["冬天的雪地上，小朋友最愛坐著我玩。","在雪上滑、載禮物 → <b>SLED</b>（雪橇）"]
+    },
+    b:{
+      clues:[
+        `<span class="en">I am sweet. 我甜甜的。</span>`,
+        `<span class="en">I am red and white. 我紅白相間。</span>`,
+        `<span class="en">You eat me after dinner. 飯後你會吃我。</span>`
+      ],
+      question:`我是誰？ <small>What am I?</small>`, placeholder:"輸入答案…", answer:[["CANDY"]],
+      hints:["聖誕節的點心，紅紅白白一條一條。","甜甜的、紅白條紋 → <b>CANDY</b>（糖果）"]
+    }
+  },
+
+  /* ---------- 8. 聽力挑戰 ---------- */
+  {
+    title:"聽力挑戰", enTitle:"Listening Challenge", type:"listening",
+    story:`按 🔊 聽清楚，把聽到的<b>英文字母</b>打出來。可以按很多次！<br><span class="en">Press 🔊 and type the word you hear.</span>`,
+    a:{
+      words:[ {say:"bell", answer:[["BELL"]]}, {say:"cake", answer:[["CAKE"]]},
+              {say:"hat", answer:[["HAT"]]},  {say:"toy", answer:[["TOY"]]} ],
+      hints:["每個單字只有 3~4 個字母，慢慢聽第一個音。","四個單字：BELL · CAKE · HAT · TOY"]
+    },
+    b:{
+      words:[ {say:"deer", answer:[["DEER"]]},  {say:"milk", answer:[["MILK"]]},
+              {say:"candy", answer:[["CANDY"]]}, {say:"sled", answer:[["SLED"]]} ],
+      hints:["每個單字只有 3~5 個字母，慢慢聽第一個音。","四個單字：DEER · MILK · CANDY · SLED"]
+    }
+  },
+
+  /* ---------- 9. 線索配對 ---------- */
+  {
+    title:"線索配對", enTitle:"Clue Matching", type:"matching",
+    story:`先點一個<b>線索</b>，再點你覺得配對的<b>單字</b>。<br><span class="en">Click a clue, then click the matching word.</span>`,
+    a:{
+      pairs:[
+        {clue:"I hang by the fireplace for gifts.", clueZh:"我掛在壁爐旁裝禮物。", word:"STOCKING", wordZh:"聖誕襪"},
+        {clue:"I am small and make toys with Santa.", clueZh:"我小小個、和聖誕老人做玩具。", word:"ELF", wordZh:"小精靈"},
+        {clue:"You bake me and leave me for Santa.", clueZh:"你把我烤好留給聖誕老人。", word:"COOKIE", wordZh:"餅乾"},
+        {clue:"I give light on the Christmas table.", clueZh:"我在聖誕餐桌上發光。", word:"CANDLE", wordZh:"蠟燭"}
+      ],
+      hints:["先點左邊線索（會發亮），再點右邊單字。","1: STOCKING · 2: ELF · 3: COOKIE · 4: CANDLE"]
+    },
+    b:{
+      pairs:[
+        {clue:"I pull Santa's sleigh.", clueZh:"我拉聖誕老人的雪橇。", word:"DEER", wordZh:"馴鹿"},
+        {clue:"You open me on Christmas morning.", clueZh:"聖誕節早上你把我打開。", word:"GIFT", wordZh:"禮物"},
+        {clue:"I am green and wear lights.", clueZh:"我綠綠的、身上有燈。", word:"TREE", wordZh:"聖誕樹"},
+        {clue:"I am white, cold and fall from the sky.", clueZh:"我白白冷冷、從天上掉下來。", word:"SNOW", wordZh:"雪"}
+      ],
+      hints:["先點左邊線索（會發亮），再點右邊單字。","1: DEER · 2: GIFT · 3: TREE · 4: SNOW"]
+    }
+  },
+
+  /* ---------- 10. 最終救援 ---------- */
+  {
+    title:"最終救援", enTitle:"Final Rescue Mission", type:"final",
+    story:`🚨 聖誕老人還被冰封著！把你收集的 <b>9 個解碼碎片</b>（5 個字母 + 4 個數字）排成密碼，打破冰塊救人！<br><span class="en">Put the 5 letters + 4 numbers in the right order!</span>`,
+    a:{
+      question:`排出你的救援密碼（5 個字母 + 4 個數字）`, questionSub:"5 letters + 4 numbers:",
+      placeholder:"輸入密碼…", answer:[["SANTA1225"]],
+      hints:["先排 5 個字母的單字，再排 4 個數字。","單字是 <b>SANTA</b>，數字是聖誕節 12/25 → <b>SANTA1225</b>"]
+    },
+    b:{
+      question:`排出你的救援密碼（5 個字母 + 4 個數字）`, questionSub:"5 letters + 4 numbers:",
+      placeholder:"輸入密碼…", answer:[["CANDY1225"]],
+      hints:["先排 5 個字母的單字，再排 4 個數字。","單字是 <b>CANDY</b>，數字是聖誕節 12/25 → <b>CANDY1225</b>"]
+    }
+  }
+];
+
+/* ---------- STATE ---------- */
+const state = {
+  sound: true,
+  t0: Date.now(),
+  timerId: null,
+  activeTeam: "a",
+  mazeMovers: {},
+  hint: { a:0, b:0 }
+};
+const T = {
+  a: { stars:0, letters:[], codes:shuffle(CODES.a), idx:0, done:false, finished:false },
+  b: { stars:0, letters:[], codes:shuffle(CODES.b), idx:0, done:false, finished:false }
+};
+
+/* ---------- SOUND ---------- */
+let actx = null;
+function audio(){ if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return actx; }
+function tone(freq, start, dur, type="sine", vol=.16){
+  const ctx = audio(); if(!ctx || !state.sound) return;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = freq;
+  o.connect(g); g.connect(ctx.destination);
+  const t = ctx.currentTime + start;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.start(t); o.stop(t + dur + .05);
+}
+function sfxGood(){ [523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f, i*0.09, .18, "triangle")); }
+function sfxBad(){ tone(160,0,.22,"sawtooth",.12); tone(120,.08,.25,"sawtooth",.10); }
+function sfxClick(){ tone(660,0,.07,"square",.07); }
+function sfxWin(){ [523,523,523,659,784,659,784,1046].forEach((f,i)=>tone(f, i*0.14, .3, "triangle", .15)); }
+
+/* ---------- HELPERS ---------- */
+const $ = s => document.querySelector(s);
+const norm = s => (s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const stage = $("#stage");
+function shuffle(a){
+  a = a.slice();
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+function buildLevelBar(){
+  const bar = $("#levelbar");
+  bar.innerHTML = ["a","b"].map(k=>{
+    const t = T[k];
+    const dots = LEVELS.map((_,i)=>{
+      const passed = i < t.idx || (t.done && i === t.idx) || t.finished;
+      let cls = "dot" + (passed ? " done" : (i === t.idx && !t.finished ? " current" : ""));
+      return `<div class="${cls}">${passed ? "✓" : i+1}</div>`;
+    }).join("");
+    return `<div class="prow"><span class="plabel ${k}">${k==="a"?"🅰 A 隊":"🅱 B 隊"}</span>${dots}</div>`;
+  }).join("");
+}
+function startTimer(){
+  clearInterval(state.timerId);
+  state.timerId = setInterval(()=>{
+    const s = Math.floor((Date.now()-state.t0)/1000);
+    $("#timer").textContent = String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+  }, 1000);
+}
+function updateHeader(){
+  $("#starA").textContent = T.a.stars;
+  $("#starB").textContent = T.b.stars;
+}
+
+/* ---------- INTRO ---------- */
+function showIntro(){
+  T.a = { stars:0, letters:[], codes:shuffle(CODES.a), idx:0, done:false, finished:false };
+  T.b = { stars:0, letters:[], codes:shuffle(CODES.b), idx:0, done:false, finished:false };
+  state.hint = { a:0, b:0 };
+  state.mazeMovers = {};
+  state.t0 = Date.now(); $("#timer").textContent = "00:00"; updateHeader();
+  resetSpeech();
+  buildLevelBar();
+  stage.innerHTML = `
+    <div class="panel">
+      <div class="panel-head"><h2>🎄 聖誕密室逃脫闖十關 <small>Christmas Escape Room — 10 關</small></h2></div>
+      <div class="panel-body hero">
+        <div class="big">🎅 聖誕老人被冰封住了！</div>
+        <p>兩隊同時挑戰 <b>10 個關卡</b>，但<b>每關題目不一樣</b>、<b>進度各自推進</b>——先完成的隊伍直接按自己的「下一關」，<b>不用等對方</b>！答對得星，最後解開各自的救援密碼，比誰先通關、星數多。</p>
+        <div class="vs-box">
+          <div class="vs-card a"><h4>🅰 隊 A</h4><p>自己的 10 關題目</p><p>自己的解碼碎片</p></div>
+          <div class="vs-card b"><h4>🅱 隊 B</h4><p>自己的 10 關題目</p><p>自己的解碼碎片</p></div>
+        </div>
+        <div class="rules">
+          <h4>🎮 怎麼玩</h4>
+          <ol>
+            <li>左邊是 <b>A 隊</b>、右邊是 <b>B 隊</b>（窄螢幕則上下排列），各做各的。</li>
+            <li>解開自己那關的謎題，按 <b>✔ CHECK</b>（或 Enter）。</li>
+            <li>答對得 <span class="star-note">⭐ 1 顆星</span>，按自己欄位的 <b>➡ 下一關</b> 繼續，先完成不用等。</li>
+            <li>不會做？每隊每關有 <b>2 個💡提示</b>；卡關時老師可按「⏭ 跳過」（該關不得星）。</li>
+            <li>第 1~9 關各收一個<b>解碼碎片</b>（字母或數字、順序打亂），第 10 關排出<b>單字＋數字</b>的救援密碼！</li>
+          </ol>
+          <i>答案不分大小寫、空格不計。兩隊都完成 10 關後結算比分。</i>
+        </div>
+        <div class="btn-row"><button class="btn red" id="startBtn">▶ 開始對戰</button></div>
+      </div>
+    </div>`;
+  $("#startBtn").onclick = ()=>{ sfxClick(); startTimer(); startGame(); };
+}
+
+/* ---------- START / RENDER TEAM ---------- */
+function startGame(){
+  buildLevelBar();
+  stage.innerHTML = `
+    <div class="panel">
+      <div class="panel-head">
+        <span class="lv">10 關對戰</span>
+        <h2>🎄 聖誕密室逃脫闖十關<small>Christmas Escape Room — 兩隊各自進行</small></h2>
+      </div>
+      <div class="panel-body">
+        <div class="cols">
+          <div class="team-col a" id="col-a"></div>
+          <div class="team-col b" id="col-b"></div>
+        </div>
+      </div>
+    </div>`;
+  renderTeam("a");
+  renderTeam("b");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function stripHTML(k){
+  const got = T[k].letters;
+  let h = `<span class="lbl">解碼碎片</span>`;
+  for(let i=0;i<9;i++){
+    h += i < got.length ? `<span class="lchip">${got[i]}</span>` : `<span class="lchip empty">?</span>`;
+  }
+  return h;
+}
+
+function footHTML(k){
+  const t = T[k];
+  if(t.finished) return "";
+  let main = "";
+  if(t.done && t.idx < 9) main = `<button class="btn red" id="next-${k}">✔ 完成！下一關 ➡</button>`;
+  else if(!t.done && t.idx < 9) main = `<button class="mini-btn skip" id="skip-${k}">⏭ 跳過（不得星）</button>`;
+  return `<button class="mini-btn" id="hintbtn-${k}">💡 提示 (<span id="hintnum-${k}">0</span>/2)</button>${main}`;
+}
+
+function renderTeam(k){
+  const t = T[k];
+  const lv = LEVELS[t.idx];
+  state.hint[k] = 0;
+  delete state.mazeMovers[k];
+  resetSpeech();
+
+  const col = $("#col-"+k);
+  col.className = "team-col " + k + (t.done ? " solved" : "") + (t.finished ? " finished" : "");
+  col.innerHTML = `
+    <div class="team-head">
+      <span>${TEAM_NAME[k]}</span>
+      <span class="lvl" id="lvl-${k}">第 ${t.idx+1} 關/10 · ${lv.title}</span>
+      <span class="stars" id="hd-${k}">⭐ ${t.stars}</span>
+    </div>
+    <div class="letters-strip" id="strip-${k}">${stripHTML(k)}</div>
+    <div class="team-body" id="body-${k}">
+      <p class="story">${lv.story}</p>
+      ${bodyHTML(lv, k)}
+    </div>
+    <div class="solved-flag" id="flag-${k}">${t.finished ? "✅ 密碼正確！🏁" : (t.done ? "✅ 完成！得 ★ 1 顆" : "")}</div>
+    <div class="col-foot" id="foot-${k}">${footHTML(k)}</div>
+    <div class="hint-box" id="hintbox-${k}"></div>`;
+
+  // interactions
+  col.addEventListener("mousedown", ()=>{ state.activeTeam = k; });
+  col.addEventListener("touchstart", ()=>{ state.activeTeam = k; }, {passive:true});
+  col.querySelectorAll(".check").forEach(b=> b.onclick = ()=>runCheck(k));
+  col.querySelectorAll(".answer-input").forEach(inp=>{
+    inp.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); runCheck(k); } });
+    inp.addEventListener("input", e=>{ e.target.classList.remove("bad","ok"); });
+  });
+  wireFoot(k);
+  wirePuzzle(lv, k);
+}
+
+function wireFoot(k){
+  const foot = $("#foot-"+k);
+  if(!foot) return;
+  const hb = foot.querySelector("#hintbtn-"+k);
+  if(hb) hb.onclick = ()=>showHint(k);
+  const nb = foot.querySelector("#next-"+k);
+  if(nb) nb.onclick = ()=>nextTeam(k);
+  const sb = foot.querySelector("#skip-"+k);
+  if(sb) sb.onclick = ()=>skipTeam(k);
+}
+
+function bodyHTML(lv, k){
+  const d = lv[k];
+  const check = `<div class="btn-row"><button class="btn red check">✔ CHECK 檢查</button></div>`;
+  const inp = (id,ph)=>`<input class="answer-input" id="ans-${k}-${id}" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${ph||"輸入答案…"}">`;
+  switch(lv.type){
+    case "single":
+      return `<div class="cipher">${d.cipher}</div>${keyGrid()}
+        <p class="question">${d.question}<small>${d.questionSub}</small></p>
+        <div class="answer-row">${inp(0,d.placeholder)}</div>${check}`;
+    case "multi":
+      return d.rows.map((r,idx)=>`
+        <div class="task-row">
+          <span class="tag">${r.tag}</span>
+          <p>${r.text}</p>
+          <div class="answer-row">${inp(idx,r.placeholder)}</div>
+        </div>`).join("") + check;
+    case "spotdiff":
+      return `<div id="diff-${k}"></div><div class="tip">點第 <b>2 排</b>中不一樣的圖案。</div>`;
+    case "memory":
+      return `<div class="mem-status" id="memst-${k}"></div><div id="mem-${k}"></div>
+        <div class="tip">每次翻兩張，找出 <b>4 對</b>相同圖案。</div>`;
+    case "trivia":
+      return `<div id="quiz-${k}"></div><div class="tip">點你認為<b>正確</b>的答案。</div>`;
+    case "maze":
+      return `<div id="maze-${k}"></div><div class="tip">用按鈕幫 🎁 走到 ⭐（方向鍵控制<b>最後點過的那一隊</b>）。</div>`;
+    case "mystery":
+      return `<div class="clue-list" id="clues-${k}">
+          <div class="clue-item"><span class="num">1</span><span>${d.clues[0]}</span></div>
+        </div>
+        <div class="btn-row" style="margin-top:0"><button class="mini-btn" id="cluebtn-${k}">🔍 看第 2 個線索</button></div>
+        <p class="question">${d.question}</p>
+        <div class="answer-row">${inp(0,d.placeholder)}</div>${check}`;
+    case "listening":
+      return `<div class="listen-note">🔈 沒聽到？再按一次 🔊。</div>` +
+        d.words.map((w,idx)=>`
+          <div class="listen-row">
+            <span class="tag">第 ${idx+1} 題</span>
+            <button class="speak-btn" data-k="${idx}" title="播放">🔊</button>
+            ${inp(idx,"輸入單字…")}
+          </div>`).join("") + check;
+    case "matching":
+      return `<div id="match-${k}"></div><div class="mem-status" id="matchst-${k}">已配對：0 / ${d.pairs.length}</div>`;
+    case "final":
+      return `<div class="slot-row">${t_slots(k)}</div>
+        <div class="pool">${shuffle(T[k].letters).map(c=>`<div class="star-letter">${c}</div>`).join("")}</div>
+        <p class="question">${d.question}<small>${d.questionSub}</small></p>
+        <div class="answer-row">${inp(0,d.placeholder)}</div>${check}`;
+  }
+  return "";
+}
+function t_slots(k){
+  return T[k].letters.map(()=>`<div class="slot">?</div>`).join("");
+}
+function keyGrid(){
+  const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  return `<div class="key-grid">${A.map((c,i)=>`<div><b>${c}</b>=${i+1}</div>`).join("")}</div>`;
+}
+
+/* ---------- WIRE PUZZLE ---------- */
+function wirePuzzle(lv, k){
+  if(lv.type === "spotdiff") renderDiff(lv,k);
+  if(lv.type === "memory") renderMemory(lv,k);
+  if(lv.type === "trivia") renderTrivia(lv,k);
+  if(lv.type === "maze") renderMaze(lv,k);
+  if(lv.type === "mystery") wireMystery(lv,k);
+  if(lv.type === "listening") wireListening(lv,k);
+  if(lv.type === "matching") renderMatching(lv,k);
+}
+
+/* ---------- CHECK ---------- */
+function answersFor(lv, k){
+  const d = lv[k];
+  if(lv.type === "multi") return d.rows.map(r=>r.answer[0]);
+  if(lv.type === "listening") return d.words.map(w=>w.answer[0]);
+  return d.answer[0];
+}
+function runCheck(k){
+  const t = T[k];
+  if(t.done || t.finished) return;
+  const lv = LEVELS[t.idx];
+  const answers = answersFor(lv, k);
+  const inputs = [...document.querySelectorAll(`#col-${k} .answer-input`)];
+  let allOK = inputs.length > 0;
+  inputs.forEach((inp,i)=>{
+    const v = norm(inp.value);
+    const ok = answers[i] && answers[i].includes(v);
+    inp.classList.remove("bad","ok");
+    if(ok){ inp.classList.add("ok"); inp.disabled = true; }
+    else { allOK = false; inp.classList.add("bad"); }
+  });
+  if(allOK){ sfxGood(); setTimeout(()=>completeTeam(k), 350); }
+  else {
+    sfxBad();
+    const firstBad = inputs.find(i=>i.classList.contains("bad"));
+    if(firstBad) firstBad.focus();
+  }
+}
+
+/* ---------- 2. 找不同 ---------- */
+function renderDiff(lv, k){
+  const area = $("#diff-"+k);
+  const rounds = lv[k].rounds;
+  let round = 0;
+  const draw = ()=>{
+    if(round >= rounds.length) return completeTeam(k);
+    const r = rounds[round];
+    const rowA = Array.from({length:r.size}, ()=>r.base);
+    const rowB = rowA.slice(); rowB[r.at] = r.odd;
+    area.innerHTML = `
+      <div class="diff-label">第 ${round+1} 題 / ${rounds.length} — 第 1 排</div>
+      <div class="diff-row">${rowA.map(e=>`<div class="diff-cell static">${e}</div>`).join("")}</div>
+      <div class="diff-label">第 2 排 — 點不一樣的那個</div>
+      <div class="diff-row">${rowB.map((e,i)=>`<div class="diff-cell" data-i="${i}">${e}</div>`).join("")}</div>`;
+    area.querySelectorAll(".diff-cell[data-i]").forEach(c=>{
+      c.onclick = ()=>{
+        if(+c.dataset.i === r.at){
+          c.classList.add("good"); sfxGood();
+          setTimeout(()=>{ round++; draw(); }, 550);
+        } else {
+          c.classList.add("bad"); sfxBad();
+          setTimeout(()=>c.classList.remove("bad"), 500);
+        }
+      };
+    });
+  };
+  draw();
+}
+
+/* ---------- 4. 記憶翻牌 ---------- */
+function renderMemory(lv, k){
+  const area = $("#mem-"+k);
+  const cards = shuffle(lv[k].pairs.concat(lv[k].pairs));
+  let first = null, lock = false, moves = 0, found = 0;
+  const status = $("#memst-"+k);
+  const total = lv[k].pairs.length;
+  status.innerHTML = `配對：<b>0 / ${total}</b> · 翻牌：0`;
+  area.innerHTML = `<div class="mem-grid">${cards.map((e,i)=>
+    `<button class="mem-card" data-i="${i}" data-e="${e}">❓</button>`).join("")}</div>`;
+  area.querySelectorAll(".mem-card").forEach(card=>{
+    card.onclick = async ()=>{
+      if(lock || card.classList.contains("flipped") || card.classList.contains("matched")) return;
+      card.classList.add("flipped");
+      card.textContent = card.dataset.e;
+      sfxClick();
+      if(!first){ first = card; return; }
+      lock = true; moves++;
+      const a = first, b = card; first = null;
+      if(a.dataset.e === b.dataset.e){
+        a.classList.add("matched"); b.classList.add("matched");
+        found++;
+        status.innerHTML = `配對：<b>${found} / ${total}</b> · 翻牌：${moves}`;
+        sfxGood();
+        lock = false;
+        if(found === total){
+          status.innerHTML = `✅ 全部配對成功！共翻 <b>${moves}</b> 次`;
+          await sleep(650); completeTeam(k);
+        }
+      } else {
+        await sleep(720);
+        a.classList.remove("flipped"); a.textContent = "❓";
+        b.classList.remove("flipped"); b.textContent = "❓";
+        a.classList.add("shakeit"); b.classList.add("shakeit");
+        setTimeout(()=>{ a.classList.remove("shakeit"); b.classList.remove("shakeit"); }, 400);
+        sfxBad();
+        lock = false;
+      }
+    };
+  });
+}
+
+/* ---------- 5. 聖誕常識 ---------- */
+function renderTrivia(lv, k){
+  const area = $("#quiz-"+k);
+  const rounds = lv[k].rounds;
+  let round = 0;
+  const draw = ()=>{
+    if(round >= rounds.length) return completeTeam(k);
+    const r = rounds[round];
+    area.innerHTML = `
+      <div class="quiz-q">
+        <div class="qtext en">${r.q}</div>
+        <div class="qzh">${r.qzh}</div>
+        <div class="quiz-opts">${r.opts.map(o=>{
+          const p = o.split("|");
+          return `<button class="opt" data-v="${p[0]}">${p[0]}<span class="zh">${p[1]||""}</span></button>`;
+        }).join("")}</div>
+      </div>
+      <div class="tip">第 ${round+1} 題 / ${rounds.length}</div>`;
+    area.querySelectorAll(".opt").forEach(btn=>{
+      btn.onclick = ()=>{
+        if(norm(btn.dataset.v) === norm(r.answer)){
+          btn.classList.add("right");
+          area.querySelectorAll(".opt").forEach(b=>b.disabled = true);
+          sfxGood();
+          setTimeout(()=>{ round++; draw(); }, 700);
+        } else {
+          btn.classList.add("wrong"); sfxBad();
+          setTimeout(()=>btn.classList.remove("wrong"), 550);
+        }
+      };
+    });
+  };
+  draw();
+}
+
+/* ---------- 6. 迷宮 ---------- */
+function makeMaze(cols, rows){
+  const g = Array.from({length:rows},()=>Array.from({length:cols},()=>({n:1,e:1,s:1,w:1,vis:0})));
+  const stack=[[0,0]]; g[0][0].vis=1;
+  const dirs=[[0,-1,"n","s"],[1,0,"e","w"],[0,1,"s","n"],[-1,0,"w","e"]];
+  while(stack.length){
+    const [x,y]=stack[stack.length-1];
+    const opts=dirs.filter(([dx,dy])=>{
+      const nx=x+dx, ny=y+dy;
+      return nx>=0&&ny>=0&&nx<cols&&ny<rows&&!g[ny][nx].vis;
+    });
+    if(!opts.length){ stack.pop(); continue; }
+    const [dx,dy,a,b]=opts[Math.floor(Math.random()*opts.length)];
+    g[y][x][a]=0; g[y+dy][x+dx][b]=0; g[y+dy][x+dx].vis=1;
+    stack.push([x+dx,y+dy]);
+  }
+  return g;
+}
+function renderMaze(lv, k){
+  const area = $("#maze-"+k);
+  const d = lv[k];
+  const g = makeMaze(d.cols, d.rows);
+  let px = 0, py = 0;
+  const gx = d.cols-1, gy = d.rows-1;
+
+  const draw = ()=>{
+    let html = `<div class="maze" style="grid-template-columns:repeat(${d.cols},1fr)">`;
+    for(let y=0;y<d.rows;y++){
+      for(let x=0;x<d.cols;x++){
+        const c = g[y][x];
+        const st = [];
+        st.push(`border-top:${c.n?"3px solid #3a2b1f":"3px solid transparent"}`);
+        st.push(`border-right:${c.e?"3px solid #3a2b1f":"3px solid transparent"}`);
+        st.push(`border-bottom:${c.s?"3px solid #3a2b1f":"3px solid transparent"}`);
+        st.push(`border-left:${c.w?"3px solid #3a2b1f":"3px solid transparent"}`);
+        let cls = "mz", inner = "";
+        if(x===0&&y===0){ cls += " start"; }
+        if(x===gx&&y===gy){ cls += " goal"; inner = "⭐"; }
+        if(x===px&&y===py){ cls += " here"; inner = "🎁"; }
+        html += `<div class="${cls}" style="${st.join(";")}">${inner}</div>`;
+      }
+    }
+    html += `</div>`;
+    html += `<div class="maze-pad">
+        <button class="pad-empty"></button><button class="pad-btn" data-d="0,-1">▲</button><button class="pad-empty"></button>
+        <button class="pad-btn" data-d="-1,0">◀</button><button class="pad-empty"></button><button class="pad-btn" data-d="1,0">▶</button>
+        <button class="pad-empty"></button><button class="pad-btn" data-d="0,1">▼</button><button class="pad-empty"></button>
+      </div>`;
+    area.innerHTML = `<div class="maze-wrap">${html}</div>`;
+    area.querySelectorAll(".pad-btn").forEach(b=>{
+      b.onclick = ()=>{ const [dx,dy]=b.dataset.d.split(",").map(Number); move(dx,dy); };
+    });
+  };
+
+  const move = async (dx,dy)=>{
+    const t = T[k];
+    if(t.done || t.finished) return;
+    const c = g[py][px];
+    if(dx===1 && !c.e) px++;
+    else if(dx===-1 && !c.w) px--;
+    else if(dy===1 && !c.s) py++;
+    else if(dy===-1 && !c.n) py--;
+    else { sfxBad(); return; }
+    sfxClick();
+    draw();
+    if(px===gx && py===gy){
+      sfxGood();
+      await sleep(450);
+      completeTeam(k);
+    }
+  };
+  state.mazeMovers[k] = move;
+  draw();
+}
+window.addEventListener("keydown", e=>{
+  const map = {"ArrowUp":[0,-1],"ArrowDown":[0,1],"ArrowLeft":[-1,0],"ArrowRight":[1,0]};
+  const k = state.activeTeam;
+  if(map[e.key] && state.mazeMovers[k] && T[k] && !T[k].done && !T[k].finished){
+    e.preventDefault();
+    state.mazeMovers[k](map[e.key][0], map[e.key][1]);
+  }
+});
+
+/* ---------- 7. 神秘物品 ---------- */
+function wireMystery(lv, k){
+  let shown = 1;
+  const btn = $("#cluebtn-"+k), list = $("#clues-"+k);
+  btn.onclick = ()=>{
+    if(shown >= lv[k].clues.length) return;
+    const d = document.createElement("div");
+    d.className = "clue-item";
+    d.innerHTML = `<span class="num">${shown+1}</span><span>${lv[k].clues[shown]}</span>`;
+    list.appendChild(d);
+    shown++;
+    if(shown >= lv[k].clues.length){ btn.disabled = true; btn.textContent = "沒有更多線索了！"; }
+    else btn.textContent = `🔍 看第 ${shown+1} 個線索`;
+    sfxClick();
+  };
+}
+
+/* ---------- 8. 聽力 ---------- */
+let speakBusy = false, speakQueue = [], speakGen = 0;
+function resetSpeech(){
+  speakGen++; speakQueue = []; speakBusy = false;
+  if("speechSynthesis" in window){ try{ speechSynthesis.cancel(); }catch(e){} }
+}
+function playSay(text, gen){
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US"; u.rate = 0.75; u.pitch = 1;
+  const v = speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));
+  if(v) u.voice = v;
+  const done = ()=>{
+    if(gen !== speakGen) return; // 已重置，忽略過期事件
+    if(speakQueue.length){ playSay(speakQueue.shift(), gen); }
+    else { speakBusy = false; }
+  };
+  u.onend = done; u.onerror = done;
+  speakBusy = true;
+  speechSynthesis.speak(u);
+}
+function speak(text){
+  if(!("speechSynthesis" in window)) return false;
+  try{
+    if(speakBusy){
+      // 兩隊同時用：排隊播放，不中斷對方的聲音
+      if(speakQueue.includes(text)) return true;
+      if(speakQueue.length >= 3) speakQueue.shift();
+      speakQueue.push(text);
+      return true;
+    }
+    playSay(text, speakGen);
+    return true;
+  }catch(e){ return false; }
+}
+function wireListening(lv, k){
+  const supported = ("speechSynthesis" in window);
+  document.querySelectorAll(`#col-${k} .speak-btn`).forEach(b=>{
+    b.onclick = ()=>{
+      const w = lv[k].words[+b.dataset.k].say;
+      if(supported) speak(w);
+      sfxClick();
+    };
+  });
+  if(!supported){
+    const note = document.querySelector(`#col-${k} .listen-note`);
+    if(note) note.innerHTML = `<b>這個瀏覽器不會發出聲音。</b>題目：${lv[k].words.map(w=>`<b>${w.say.toUpperCase()}</b>`).join(" · ")}`;
+  } else {
+    speechSynthesis.getVoices();
+  }
+}
+
+/* ---------- 9. 線索配對 ---------- */
+function renderMatching(lv, k){
+  const area = $("#match-"+k);
+  const pairs = lv[k].pairs.map((p,i)=>({...p, id:i}));
+  const words = shuffle(pairs);
+  let selClue = null, done = 0;
+  const total = pairs.length;
+  area.innerHTML = `
+    <div class="match-cols">
+      <div class="match-col"><h4>線索 Clues</h4>${pairs.map(c=>
+        `<button class="match-item" data-kind="clue" data-id="${c.id}">
+           <span class="en">${c.clue}</span><span class="zh">${c.clueZh}</span></button>`).join("")}</div>
+      <div class="match-col"><h4>單字 Words</h4>${words.map(w=>
+        `<button class="match-item" data-kind="word" data-id="${w.id}">
+           <span class="en">${w.word}</span><span class="zh">${w.wordZh}</span></button>`).join("")}</div>
+    </div>`;
+  const status = $("#matchst-"+k);
+  area.querySelectorAll(".match-item").forEach(el=>{
+    el.onclick = ()=>{
+      if(el.classList.contains("done")) return;
+      if(el.dataset.kind === "clue"){
+        area.querySelectorAll('[data-kind="clue"].sel').forEach(x=>x.classList.remove("sel"));
+        el.classList.add("sel");
+        selClue = el;
+        sfxClick();
+        return;
+      }
+      if(!selClue){ sfxBad(); el.classList.add("bad"); setTimeout(()=>el.classList.remove("bad"),450); return; }
+      if(el.dataset.id === selClue.dataset.id){
+        el.classList.add("done"); selClue.classList.add("done");
+        selClue.classList.remove("sel"); selClue = null;
+        done++; status.innerHTML = `已配對：<b>${done} / ${total}</b>`;
+        sfxGood();
+        if(done === total){
+          status.innerHTML = `✅ 全部配對成功！`;
+          setTimeout(()=>completeTeam(k), 650);
+        }
+      } else {
+        sfxBad();
+        el.classList.add("bad"); selClue.classList.add("bad");
+        const wrongSel = selClue;
+        setTimeout(()=>{ el.classList.remove("bad"); wrongSel.classList.remove("bad"); wrongSel.classList.remove("sel"); }, 500);
+        selClue = null;
+      }
+    };
+  });
+}
+
+/* ---------- 提示 ---------- */
+function showHint(k){
+  const t = T[k];
+  const lv = LEVELS[t.idx];
+  const box = $("#hintbox-"+k);
+  if(!box) return;
+  if(state.hint[k] >= lv[k].hints.length){
+    box.classList.add("show");
+    box.innerHTML = "🎁 沒有更多提示了，試試看吧！";
+    return;
+  }
+  box.classList.add("show");
+  box.innerHTML = `<b>提示 ${state.hint[k]+1}：</b>${lv[k].hints[state.hint[k]]}`;
+  state.hint[k]++;
+  const hn = $("#hintnum-"+k);
+  if(hn) hn.textContent = state.hint[k];
+  sfxClick();
+}
+
+/* ---------- 過關 / 換關 ---------- */
+function completeTeam(k){
+  const t = T[k];
+  if(t.done || t.finished) return;
+  t.done = true;
+  if(t.idx < 9){
+    t.letters.push((t.codes || CODES[k])[t.letters.length]);
+    t.stars++;
+  } else {
+    t.finished = true;
+  }
+  updateHeader();
+  const hd = $("#hd-"+k); if(hd) hd.textContent = `⭐ ${t.stars}`;
+  const strip = $("#strip-"+k); if(strip) strip.innerHTML = stripHTML(k);
+  const col = $("#col-"+k);
+  col.classList.add("solved");
+  if(t.finished) col.classList.add("finished");
+  const flag = $("#flag-"+k);
+  if(flag){
+    flag.textContent = t.finished
+      ? "✅ 密碼正確！🏁"
+      : (t.idx < 9
+          ? `✅ 完成！得 ★ 1 顆 → 解碼碎片「${t.letters[t.letters.length-1]}」`
+          : "✅ 完成！");
+  }
+  const foot = $("#foot-"+k);
+  if(foot){ foot.innerHTML = footHTML(k); wireFoot(k); }
+  sfxGood();
+  if(T.a.finished && T.b.finished) setTimeout(showVictory, 800);
+}
+
+function nextTeam(k){
+  const t = T[k];
+  if(!t.done || t.idx >= 9) return;
+  t.idx++; t.done = false;
+  sfxClick();
+  renderTeam(k);
+  buildLevelBar();
+  const col = $("#col-"+k);
+  if(col) col.scrollIntoView({block:"nearest", behavior:"smooth"});
+}
+
+function skipTeam(k){
+  const t = T[k];
+  if(t.done || t.finished || t.idx >= 9) return;
+  if(!confirm(`${TEAM_NAME[k]} 要跳過第 ${t.idx+1} 關嗎？（這一關不得星）`)) return;
+  t.letters.push((t.codes || CODES[k])[t.letters.length]); // 補發碎片，確保最後可解
+  t.idx++; t.done = false;
+  sfxClick();
+  renderTeam(k);
+  buildLevelBar();
+}
+
+/* ---------- 勝利 ---------- */
+function showVictory(){
+  clearInterval(state.timerId);
+  resetSpeech();
+  const s = Math.floor((Date.now()-state.t0)/1000);
+  const time = String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+  buildLevelBar();
+  const a = T.a.stars, b = T.b.stars;
+  let title, extra;
+  if(a > b){ title = "🎉 隊 A 獲勝！"; extra = `隊 A 以 <b>${a}</b> : ${b} 領先，救出了聖誕老人！`; }
+  else if(b > a){ title = "🎉 隊 B 獲勝！"; extra = `隊 B 以 <b>${b}</b> : ${a} 領先，救出了聖誕老人！`; }
+  else { title = "🎄 平手！"; extra = `兩隊 <b>${a}</b> : ${b} 打成平手，聖誕老人很開心！`; }
+  sfxWin();
+  launchConfetti();
+  showOverlay(`
+    <h3>${title}</h3>
+    <div class="big-letter">SANTA SAVED!</div>
+    <div class="score-line">
+      <div class="score-card a"><div>🅰 隊 A</div><div class="num">${a} ⭐</div><div>${T.a.letters.join("")}</div></div>
+      <div class="score-card b"><div>🅱 隊 B</div><div class="num">${b} ⭐</div><div>${T.b.letters.join("")}</div></div>
+    </div>
+    <p>${extra}<br>⏱ 使用時間：<b>${time}</b></p>
+    <div class="btn-row"><button class="btn red" id="againBtn">🔄 再玩一次</button></div>
+  `, ()=>{ $("#againBtn").onclick = ()=>{ hideOverlay(); stopConfetti(); sfxClick(); showIntro(); }; });
+}
+
+function showOverlay(html, after){
+  $("#winCard").innerHTML = html;
+  $("#overlay").classList.add("show");
+  if(after) after();
+}
+function hideOverlay(){ $("#overlay").classList.remove("show"); }
+
+/* ---------- 雪 ---------- */
+(function makeSnow(){
+  const field = $("#snowfield");
+  const chars = ["❄","❅","✻","•","❆"];
+  for(let i=0;i<45;i++){
+    const f = document.createElement("span");
+    f.className = "flake";
+    f.textContent = chars[Math.floor(Math.random()*chars.length)];
+    f.style.left = Math.random()*100 + "vw";
+    f.style.fontSize = (10 + Math.random()*16) + "px";
+    f.style.animationDuration = (6 + Math.random()*10) + "s";
+    f.style.animationDelay = (-Math.random()*14) + "s";
+    f.style.opacity = .35 + Math.random()*.6;
+    field.appendChild(f);
+  }
+})();
+
+/* ---------- 彩帶 ---------- */
+let confettiRAF = null, parts = [];
+function launchConfetti(){
+  const cv = $("#confettiCanvas");
+  cv.style.display = "block";
+  cv.width = innerWidth; cv.height = innerHeight;
+  const colors = ["#ffc93c","#c62828","#2e9e5b","#ffffff","#ff8a80"];
+  parts = Array.from({length:160},()=>({
+    x: Math.random()*cv.width, y: -20 - Math.random()*cv.height*.6,
+    r: 5 + Math.random()*7, vy: 2 + Math.random()*4, vx: -1.5 + Math.random()*3,
+    c: colors[Math.floor(Math.random()*colors.length)],
+    rot: Math.random()*Math.PI, vr: -.1 + Math.random()*.2
+  }));
+  const ctx = cv.getContext("2d");
+  const step = ()=>{
+    ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(p=>{
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      if(p.y > cv.height + 20){ p.y = -20; p.x = Math.random()*cv.width; }
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);
+      ctx.restore();
+    });
+    confettiRAF = requestAnimationFrame(step);
+  };
+  step();
+}
+function stopConfetti(){
+  cancelAnimationFrame(confettiRAF);
+  $("#confettiCanvas").style.display = "none";
+}
+
+/* ---------- 頂部按鈕 ---------- */
+$("#soundBtn").onclick = ()=>{
+  state.sound = !state.sound;
+  $("#soundBtn").textContent = state.sound ? "🔊" : "🔇";
+  if(state.sound) sfxClick();
+};
+$("#restartBtn").onclick = ()=>{
+  if(confirm("要重新開始嗎？兩隊的進度都會不見哦。")){
+    stopConfetti(); hideOverlay(); clearInterval(state.timerId);
+    resetSpeech();
+    showIntro();
+  }
+};
+
+/* ---------- GO ---------- */
+showIntro();
+</script>
+</body>
+</html>
